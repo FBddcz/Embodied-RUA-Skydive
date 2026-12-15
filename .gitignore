@@ -1,0 +1,15 @@
+.venv*/
+.sim/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+build/
+dist/
+node_modules/
+playwright-results/
+playwright-report/
+.env
+.env.*
+.DS_Store
+.claude/

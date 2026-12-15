@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skydive-rua"
+version = "0.1.0"
+description = "Skydive robotics playground: screen-based robot use and multi-task evaluation integration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+keywords = ["skydive", "robotics", "robot-use", "mujoco", "libero", "dexjoco"]
+dependencies = ["mujoco==3.13.0", "numpy>=1.26,<3", "fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9", "Pillow>=11,<13", "httpx>=0.27,<1", "build>=1.2,<2"]
+
+[project.urls]
+Repository = "https://github.com/FBddcz/Embodied-RUA-Skydive"
+Documentation = "https://github.com/FBddcz/Embodied-RUA-Skydive/blob/main/docs/USAGE.md"
+Issues = "https://github.com/FBddcz/Embodied-RUA-Skydive/issues"
+
+[project.scripts]
+skydive-rua = "skydive_rua.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+skydive_rua = ["cockpit/web/*", "panda-manifest.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

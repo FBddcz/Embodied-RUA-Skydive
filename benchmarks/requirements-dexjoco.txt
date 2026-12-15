@@ -1,0 +1,9 @@
+# Optional direct-environment runtime only; never install upstream's pyproject.
+# Kept separate from the workbench and LIBERO (Python 3.12, NumPy 2).
+mujoco==3.4.0
+numpy>=2.0,<2.3
+gymnasium>=1.3,<2
+scipy>=1.18.1,<2
+dm-robotics-transformations>=0.10,<0.11
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

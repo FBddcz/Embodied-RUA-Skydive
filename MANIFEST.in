@@ -1,0 +1,8 @@
+include LICENSE THIRD_PARTY_NOTICES.md README.md package.json package-lock.json playwright.config.js
+recursive-include src/skydive_rua/cockpit/web *.js *.css *.html
+include src/skydive_rua/panda-manifest.json
+recursive-include scripts *.py
+recursive-include benchmarks *.txt
+recursive-include tests *.py
+recursive-include tests-cockpit *.js
+recursive-include docs *.md *.png *.jpg

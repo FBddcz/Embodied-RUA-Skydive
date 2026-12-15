@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Embodied RUA · Skydive | 行知机器人任务平台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">跳到操控空间</a>
+    <header class="masthead">
+      <a class="identity" href="/" aria-label="行知操控空间首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M6 25h20M10 25v-7l8-7-4-5M18 11l6 4 3-3M24 15l-1 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="10" cy="18" r="3" fill="white" stroke="currentColor" stroke-width="2" />
+          <circle cx="18" cy="11" r="2.6" fill="white" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <strong>Embodied RUA</strong><span class="brand-subtitle">Skydive · 行知</span>
+      </a>
+      <nav aria-label="页面导航">
+        <a href="#workspace" class="current">操控空间</a>
+        <a href="#guide">使用指南</a>
+        <a href="/api/export" download>导出日志</a>
+      </nav>
+      <button id="stop" class="stop" disabled>
+        <span class="stop-square" aria-hidden="true"></span>停止运动 <kbd>Esc</kbd>
+      </button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="product">Skydive playground</p>
+        <h1 id="page-title">让机械臂，动起来。</h1>
+        <p class="intro-copy">看见现场，选择动作。由你或 Skydive 操控。</p>
+        <button id="instructions" class="instruction-button">
+          复制 Skydive 操控说明
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M12 4H5a2 2 0 0 0-2 2v7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </section>
+
+      <section id="workspace" class="studio" aria-label="仿真操控空间">
+        <div class="studio-bar">
+          <div class="environment"><span class="environment-dot" aria-hidden="true"></span><span class="mode">MuJoCo 仿真</span></div>
+          <span id="connection" role="status">正在连接</span>
+        </div>
+        <div class="taskbar">
+          <div class="task-heading"><span class="muted">当前任务</span><h2 id="goal">正在准备仿真…</h2></div>
+          <label class="task-picker"><span class="sr-only">仿真任务</span><select id="task"><option value="transfer">搬运入盘</option><option value="stack">方块堆叠</option><option value="barrier">越障搬运</option></select></label>
+        </div>
+
+        <div class="workspace">
+          <section class="vision" aria-label="实时双相机">
+            <figure class="camera main-camera">
+              <div class="image-wrap">
+                <img id="external" alt="MuJoCo 外部相机实时画面" width="640" height="480" />
+                <p class="camera-placeholder" id="camera-message">正在启动相机渲染</p>
+              </div>
+              <figcaption><span><strong>外部相机</strong><span class="camera-description">固定视角</span></span><span id="frame-age">等待画面</span></figcaption>
+            </figure>
+            <div class="secondary-vision">
+              <figure class="camera wrist-camera" id="single-wrist">
+                <div class="image-wrap"><img id="wrist" alt="MuJoCo 腕部相机实时画面" width="640" height="480" /></div>
+                <figcaption><strong>腕部相机</strong><span>随夹爪移动</span></figcaption>
+              </figure>
+              <div id="dual-wrists" hidden>
+                <figure class="camera wrist-camera"><div class="image-wrap"><img id="wrist_left" alt="左腕相机实时画面" width="640" height="480" /></div><figcaption><strong>左腕相机</strong></figcaption></figure>
+                <figure class="camera wrist-camera"><div class="image-wrap"><img id="wrist_right" alt="右腕相机实时画面" width="640" height="480" /></div><figcaption><strong>右腕相机</strong></figcaption></figure>
+              </div>
+              <section class="feedback" aria-label="机器人反馈">
+                <h3>机器人反馈</h3>
+                <dl>
+                  <div><dt id="tcp-label">末端 X / Y / Z</dt><dd id="tcp">—</dd></div>
+                  <div><dt id="gripper-label">夹爪实测开口</dt><dd id="gripper">—</dd></div>
+                  <div><dt>手指接触</dt><dd id="contacts">—</dd></div>
+                  <div><dt>仿真 / 墙钟</dt><dd id="clocks">—</dd></div>
+                </dl>
+              </section>
+            </div>
+            <div class="vision-note"><p id="success" class="result">任务结果由仿真环境判定。</p><span>相机仅用于观察，不能拖动</span></div>
+          </section>
+
+          <aside class="controls" aria-label="机械臂操控">
+            <div class="control-heading"><h2>机械臂操控</h2><span id="status" class="status">未连接</span></div>
+            <div class="ownership">
+              <div class="control-row"><button id="claim" class="primary" disabled>取得控制权</button><button id="resume" class="primary" disabled>开始操控</button></div>
+              <button id="release" class="text-button" disabled>释放控制权</button>
+            </div>
+            <fieldset id="arm-controls" class="arm-controls" hidden>
+              <legend>当前操控手臂 <span>切换不执行动作</span></legend>
+              <div class="arm-options"><button data-arm="left" aria-pressed="false">左手</button><button data-arm="right" aria-pressed="true">右手</button></div>
+            </fieldset>
+            <fieldset class="steps">
+              <legend>每次移动距离 <span>mm</span></legend>
+              <div class="step-options"><button data-step="2" aria-pressed="false" disabled>2 <small>精细</small></button><button data-step="10" aria-pressed="true" class="selected" disabled>10 <small>常规</small></button><button data-step="40" aria-pressed="false" disabled>40 <small>大步</small></button></div>
+            </fieldset>
+            <div class="axis-control" aria-label="世界坐标点动">
+              <div><span class="axis-name">X</span><button data-direction="x_neg" aria-label="X 负方向" disabled>X− <kbd>A</kbd></button><button data-direction="x_pos" aria-label="X 正方向" disabled>X+ <kbd>D</kbd></button></div>
+              <div><span class="axis-name">Y</span><button data-direction="y_neg" aria-label="Y 负方向" disabled>Y− <kbd>S</kbd></button><button data-direction="y_pos" aria-label="Y 正方向" disabled>Y+ <kbd>W</kbd></button></div>
+              <div><span class="axis-name">Z</span><button data-direction="z_neg" aria-label="下降 Z 负方向" disabled>Z− <kbd>Q</kbd></button><button data-direction="z_pos" aria-label="上升 Z 正方向" disabled>Z+ <kbd>E</kbd></button></div>
+            </div>
+            <fieldset id="rotation-controls" class="rotation-controls" hidden>
+              <legend>世界坐标旋转 <span>每次 5°</span></legend>
+              <div class="rotation-grid">
+                <div><span>Rx</span><div><button data-action="rx_neg_5" aria-label="Rx− 5°" disabled>−</button><button data-action="rx_pos_5" aria-label="Rx+ 5°" disabled>+</button></div></div>
+                <div><span>Ry</span><div><button data-action="ry_neg_5" aria-label="Ry− 5°" disabled>−</button><button data-action="ry_pos_5" aria-label="Ry+ 5°" disabled>+</button></div></div>
+                <div><span>Rz</span><div><button data-action="rz_neg_5" aria-label="Rz− 5°" disabled>−</button><button data-action="rz_pos_5" aria-label="Rz+ 5°" disabled>+</button></div></div>
+              </div>
+            </fieldset>
+            <div id="parallel-gripper" class="grip-buttons"><button data-action="open" disabled>张开夹爪 <kbd>F</kbd></button><button data-action="close" disabled>闭合夹爪 <kbd>G</kbd></button></div>
+            <section id="hand-controls" class="hand-controls" aria-label="Allegro 灵巧手" hidden>
+              <h3>Allegro 四指手 <span id="hand-side">右手</span></h3>
+              <div class="grip-buttons"><button data-action="hand_open" disabled>张开手型 <kbd>F</kbd></button><button data-action="hand_close" disabled>收拢手型 <kbd>G</kbd></button></div>
+              <p class="hand-note">固定关节预设，不会自动对准或抓住物体。</p>
+              <div class="finger-controls">
+                <div><span>食指</span><button data-action="index_neg" aria-label="食指伸展5度" disabled>伸展 −5°</button><button data-action="index_pos" aria-label="食指屈曲5度" disabled>屈曲 +5°</button></div>
+                <div><span>中指</span><button data-action="middle_neg" aria-label="中指伸展5度" disabled>伸展 −5°</button><button data-action="middle_pos" aria-label="中指屈曲5度" disabled>屈曲 +5°</button></div>
+                <div><span>无名指</span><button data-action="ring_neg" aria-label="无名指伸展5度" disabled>伸展 −5°</button><button data-action="ring_pos" aria-label="无名指屈曲5度" disabled>屈曲 +5°</button></div>
+                <div><span>拇指</span><button data-action="thumb_neg" aria-label="拇指伸展5度" disabled>伸展 −5°</button><button data-action="thumb_pos" aria-label="拇指屈曲5度" disabled>屈曲 +5°</button></div>
+              </div>
+              <details class="joint-details"><summary>独立关节微调 · 16 关节</summary><p>每指 J0 调整侧摆／拇指对掌；J1–J3 控制屈曲。数值为实测角度。</p><div id="hand-joints"></div></details>
+            </section>
+            <p class="axis-help">X / Y 是世界坐标，不是画面左右。先用 2 mm 试探方向。</p>
+            <section class="last-action" aria-label="执行反馈"><h3>执行反馈</h3><p id="message" role="status" aria-live="polite">取得控制权后，即可开始。</p><p id="last-command">尚无动作</p></section>
+          </aside>
+        </div>
+
+        <footer class="session-tools">
+          <div class="reset-tools"><label>种子 <input id="seed" type="number" min="0" max="99999" value="0" /></label><button id="reset" class="quiet" disabled>重置本轮仿真</button><a class="mobile-export" href="/api/export" download>导出日志</a></div>
+          <p>停止不张爪，物理继续运行。<span>仅限仿真，不是硬件急停。</span></p>
+        </footer>
+      </section>
+
+      <details class="guide" id="guide">
+        <summary>让 Skydive 开始探索 <span>使用方法与边界</span></summary>
+        <div class="guide-body">
+          <p>启动官方 Skydive，让它看当前浏览器，粘贴操控说明并给出任务。本页面不调用模型 API，也不连接真机。</p>
+          <p>也可直接点击或用 A/D、S/W、Q/E、F/G 操作；按住按键不会连续下发。每次动作完成后重新观察。页面隐藏、画面过期或失联会停止运动，需要明确恢复。</p>
+          <p>相机来自 MuJoCo 实际渲染；没有自动抓取或隐藏策略。日志仅记录页面输入，不能证明输入来自 Skydive，也不包含外部模型的 token 或费用。</p>
+          <textarea id="prompt" readonly aria-label="Skydive 操控说明"></textarea>
+        </div>
+      </details>
+      <footer class="page-footer"><span>行知 · Embodied RUA · Skydive</span><span>多任务仿真接入 · 本地运行 · 按需扩展</span></footer>
+    </main>
+    <div id="toast" role="alert" hidden></div>
+  </body>
+</html>
