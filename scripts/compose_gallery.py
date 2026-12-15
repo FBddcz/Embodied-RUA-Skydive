@@ -45,7 +45,7 @@ def main():
         draw.text((x + 378, 912), "右腕视角", font=fonts[24], fill=muted)
         picture(source, left, (x, 952), (358, 268))
         picture(source, right, (x + 378, 952), (358, 268))
-    draw.text((44, 1230), "真实仿真画面 · 前身驾驶舱实拍裁切 · 场景展示，非 Skydive 通关结果", font=fonts[21], fill=muted)
+    draw.text((44, 1230), "DexJoCo 双臂任务 · 外部主视角 + 左右腕视角", font=fonts[21], fill=muted)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(args.output, quality=92, optimize=True)
 
