@@ -51,7 +51,7 @@ A **Skydive robotics** playground for screen-based **robot use** across **MuJoCo
 白底操作台把**任务、相机、控制和反馈**放在同一屏。切换后端时沿用相同布局，夹爪、转腕或灵巧手控件随机器人类型显示。
 
 <p align="center">
-  <a href="docs/media/panda-desktop.png"><img src="docs/media/panda-desktop.png" alt="Panda 操作台：顶部任务选择、左侧相机、右侧控制与底部重置" width="760" /></a>
+  <a href="docs/media/dexjoco-cockpit.png"><img src="docs/media/dexjoco-cockpit.png" alt="DexJoCo 双臂 Allegro 操作台：三路相机、左右手切换、转腕与逐指控制" width="760" /></a>
 </p>
 
 | 界面区域 | 在这里做什么 |

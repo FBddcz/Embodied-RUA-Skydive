@@ -13,6 +13,10 @@
 
 复现排版脚本为 [compose_gallery.py](../scripts/compose_gallery.py)，需要Pillow和一份含中文字符的字体。传入上述原图、字体路径与输出路径即可生成；脚本不启动仿真，也不读取隐藏状态。
 
+## 双臂操作台配图
+
+`media/dexjoco-cockpit.png` 裁切自上述微波炉源图，保留任务栏、三路相机、机器人反馈、左右手切换、转腕、Allegro 手指控制与会话工具。裁切区域为原图像素 `(24, 374, 1416, 1622)`，输出 1392×1248；未改动界面内容或仿真状态。
+
 ## 其他图片
 
 - `media/panda-desktop.png`、`media/panda-mobile.png`：当前独立包真实渲染的驾驶舱页面。
