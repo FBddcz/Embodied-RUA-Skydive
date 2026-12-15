@@ -20,9 +20,11 @@ A standalone **Skydive robotics** playground for screen-based **robot use** acro
 
 [🚀 快速开始](#quickstart) · [🗂️ 任务清单](#tasks) · [🎮 怎么操作](#controls) · [🧩 二次开发](#development) · [🧪 验证与边界](#validation)
 
-![行知独立驾驶舱：Panda 实时双相机与有限动作控制](docs/media/panda-desktop.png)
+![DexJoCo 双臂灵巧手多场景：微波炉、汉诺塔及左右腕视角](docs/media/dexjoco-scenes.jpg)
 
-*本机真实仿真界面，不是预渲染占位图，也不是 Skydive 通关结果。*
+**🖐️ 双 Panda＋Allegro · 🍽️ 微波炉操作 · 🧩 汉诺塔最后两步 · 📷 每场景三路视角**
+
+*前身驾驶舱的真实 DexJoCo 画面裁切拼图，用于展示任务场景；不是官方 Skydive 通关结果。[📷 图片来源](docs/MEDIA.md)*
 
 **行而有据，知而能行。**
 
@@ -42,6 +44,21 @@ A standalone **Skydive robotics** playground for screen-based **robot use** acro
 - 📦 **需要什么，安装什么**：仓库不带模型资产、策略权重和训练数据；不同后端的资产与运行环境单独准备。
 - 🧩 **给二次开发留好接口**：注册兼容任务，或实现 `RobotBackend` 接自己的环境，复用控制权、停止与日志机制。
 - 🔒 **独立于原工作台**：没有 Jev 或其他模型提供商客户端、凭据存储、历史实验结果；原仓库不是运行依赖。
+
+## 📷 同一套驾驶舱，从基础自检到灵巧手
+
+主图展示双臂灵巧手任务；下面是当前独立包的基础 Panda 实拍，用于检查安装、相机、点动和日志是否连通。不同后端沿用同一套操作流程，不需要另写一份前端。
+
+<details>
+<summary>📦 展开基础 Panda 驾驶舱实拍</summary>
+
+![独立包基础Panda驾驶舱：双相机、有限动作、反馈与导出](docs/media/panda-desktop.png)
+
+*当前独立包本机运行截图，不是任务通关结果。*
+
+</details>
+
+[📱 查看窄屏布局](docs/media/panda-mobile.png) · [📷 多场景图来源](docs/MEDIA.md)
 
 ## 🪂 从电脑操作，到机器人操作
 
