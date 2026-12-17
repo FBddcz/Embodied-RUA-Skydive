@@ -88,7 +88,10 @@ class LiberoBackend:
             else:
                 raise ValueError("未知动作")
         # A broad workspace guard is not collision avoidance; contacts remain part of the task.
-        if np.any(target < [-.6, -.65, .72]) or np.any(target > [.65, .65, 1.65]):
+        # Shift both Z limits by the living-room table's height relative to the 0.90 m kitchen table.
+        workspace = self.env.env
+        dz = workspace.workspace_offset[2] - .90 if workspace.workspace_name == "living_room_table" else 0.
+        if np.any(target < [-.6, -.65, .72 + dz]) or np.any(target > [.65, .65, 1.65 + dz]):
             raise ValueError("目标超出 LIBERO 操作空间")
         if gripper_target is not None:
             self.robot.gripper.current_action = gripper_target
