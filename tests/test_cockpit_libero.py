@@ -42,6 +42,7 @@ def fake_backend():
     backend.env = SimpleNamespace(sim=SimpleNamespace(
         model=SimpleNamespace(actuator_ctrlrange=np.array([[0., .04], [-.04, 0.]])),
         data=SimpleNamespace(qpos=np.array([.03, -.03]))), check_success=lambda: False)
+    backend.env.env = SimpleNamespace(workspace_name="kitchen_table", workspace_offset=(0., 0., .90))
     backend.actions = []
 
     def step(action):
@@ -87,6 +88,29 @@ def test_gripper_goal_persists_after_action_and_stop_holds_measurement():
     backend.hold()
     np.testing.assert_allclose(backend.robot.gripper.current_action, [.5, -.5])
     assert backend.state()["gripper_command"] == "hold"
+
+
+@pytest.mark.parametrize("action", ["x_pos_10", "close"])
+def test_living_room_table_allows_actions_below_kitchen_z_limit(action):
+    backend = fake_backend()
+    backend.env.env = SimpleNamespace(workspace_name="living_room_table", workspace_offset=(0., 0., .41))
+    backend.controller.ee_pos[2] = .68
+    backend.start_action(action)
+    assert backend.busy
+
+
+@pytest.mark.parametrize("workspace, height, z", [
+    ("living_room_table", .41, .22),
+    ("living_room_table", .41, 1.17),
+    ("kitchen_table", .90, .68),
+    ("study_table", .867, .71),
+])
+def test_libero_rejects_targets_outside_scene_z_limits(workspace, height, z):
+    backend = fake_backend()
+    backend.env.env = SimpleNamespace(workspace_name=workspace, workspace_offset=(0., 0., height))
+    backend.controller.ee_pos[2] = z
+    with pytest.raises(ValueError, match="空间"):
+        backend.start_action("x_pos_10")
 
 
 def test_rejected_libero_action_has_no_gripper_side_effect():
